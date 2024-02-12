@@ -28,6 +28,9 @@ This gives you the flexibility of assigning any arbitrary UART _port_ to CRSF fo
 
 #### Instantiation
 
+In the example below, CRSF for Arduino will use the default `HardwareSerial` instance.  
+In most cases, this is `Serial1`.
+
 ```cpp
 #include "CRSFforArduino.h"
 
