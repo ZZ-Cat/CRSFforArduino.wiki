@@ -1,9 +1,8 @@
 ## Overview
 
-By design, the API is meant to be simplistic & easy to integrate into your existing sketches/projects.
+By design, the API is meant to be simplistic & easy to integrate into your existing sketches/projects.  
 
-Code examples are provided as 'pseudo-code' to help convey the context of a particular function.  
-Two types of code examples are provided for each function in the API. The first example is a simplistic approach, to convey a basic understanding of the API. The second example demonstrates how defensive programming measures could be used with CRSF for Arduino.
+Code examples are provided as 'pseudo-code' to help convey the context of a particular function and how it should be used.
 
 ## The API
 
@@ -17,120 +16,33 @@ You MUST create an instance of CRSF for Arduino _before_ you can use its API.
 
 - `CRSFforArduino()`
 
-This is the default constructor. It creates an instance of CRSF for Arduino.
+This is the default constructor. It creates an instance of CRSF for Arduino.  
+`Serial1` from the Arduino API is used to provide communications to & from your TBS Crossfire or ExpressLRS receiver.  
+In the case of STM32 targets, `Serial1` is not available on some STM32 targets.  
+Therefore, the next available `HardwareSerial` instance is automatically picked based on availability. EG CRSF for Arduino will default to `Serial2` if it's available. If `Serial2` is not available, `Serial3` is automatically picked.
 
-Default settings are as follows:
+- `CRSFforArduino(HardwareSerial *serialPort)`
 
-- Baud rate: 420 KB/s
-- UART Rx pin: 0
-- UART Tx pin: 1
-
-The settings above means internally, `Serial1` from the Arduino API is used to provide communications to & from your TBS Crossfire or ExpressLRS receiver.
-
-- `CRSFforArduino(uint8_t RxPin, TxPin)`
-
-This constructor is currently a work-in-progress & it is _not_ recommended to use in your projects for the time being.  
-When this constructor is properly fleshed out, you will be able to choose your own location for the UART Rx & Tx pins.
-
-**NB:** These pin locations _are_ subject to the limitations on specific locations of a particular chip-set's hardware UART ports & pin assignments.
+This constructor is where you can provide your own custom `HardwareSerial` instance.  
+This gives you the flexibility of assigning any arbitrary UART _port_ to CRSF for Arduino.
 
 #### Instantiation
-
-There are two ways you can create an instance of CRSF for Arduino:
-1. Declare CRSF for Arduino as a global object.
-   - Benefits:
-     - Straightforward.
-   - Drawbacks:
-     - Creates both memory & hardware leaks.
-     - CRSF for Arduino is globally initialised, which can impact other resources in a generously sized sketch where you need to juggle resources with other libraries.
-2. Declare a pointer to CRSF for Arduino.
-   - Benefits:
-     - You create a new instance of CRSF for Arduino when the rest of your sketch actually _needs_ it.
-     - You have deterministic error handling for when no memory is allocated.
-     - As a defensive programming measure, you can guard code execution from trying to initialise CRSF for Arduino, when no memory was allocated.
-     - You have far greater control over when the necessary resources for CRSF for Arduino are allocated & deallocated.
-   - Drawbacks:
-     - Slightly more complex.
-     - To avoid memory & hardware leaks, you need to ensure that the object is deleted when your sketch is finished using CRSF for Arduino.
-       This is fairly easy to do by using the `delete` operator.
-
-Object declaration looks like this...
 
 ```cpp
 #include "CRSFforArduino.h"
 
-/* Declare CRSF for Arduino as a global object. */
-CRSFforArduino crsf = CRSFforArduino();
+/* Declare a null pointer to CRSF for Arduino. */
+CRSFforArduino *crsf = nullptr;
 
 void setup()
 {
-    /* Your set-up code here... */
+    /* Instantiate CRSF for Arduino. */
+    crsf = new CRSFforArduino();
 }
 
 void loop()
 {
     /* Your main code here... */
-}
-```
-
-Using a pointer to CRSF for Arduino looks like this...
-
-```cpp
-#include "CRSFforArduino.h"
-
-/* Declare a pointer to CRSF for Arduino. */
-CRSFforArduino *crsf;
-
-void setup()
-{
-    /* You can create an instance of CRSF for Arduino when your sketch actually needs it. */
-    crsf = new CRSFforArduino();
-
-    /* You can check if the memory was actually allocated. */
-    if (crsf != NULL)
-    {
-        /* Here is where you can initialise CRSF for Arduino. */
-    }
-
-    /* If no memory was allocated to CRSF for Arduino, here is where you can handle the error. */
-    else
-    {
-        // Stop here, for now.
-        while (true)
-        {
-            ;
-        }
-    }
-
-    /* Your set-up code here... */
-}
-
-void loop()
-{
-    /* Your main code here.
-    For the purposes of this example, loop() will execute for three times before deleting CRSF for Arduino. */
-    for (int i = 0; i < 3; i++)
-    {
-        // Do nothing. This is only here to convey the context of what to do when your sketch is finished with CRSF for Arduino.
-    }
-
-    /* At some point, your hardware is finished using CRSF for Arduino.
-    Therefore, you must free the resources that were previously allocated to prevent memory & hardware leaks.
-    Pro Tip: As a defensive programming measure, check that CRSF for Arduino was already allocated. */
-    if (crsf != NULL)
-    {
-        // This is how you free the resources that were allocated.
-        delete crsf;
-
-        /* NB: You MUST NOT use any of CRSF for Arduino's API functions.
-        If you need to use the API again, you MUST create a new instance (see above) of CRSF for Arduino before any of its API functions.
-    }
-
-    /* Stop here, because the example above has finished executing & no further action is needed. */
-    while (true)
-    {
-        ;
-    }
 }
 ```
 
@@ -145,69 +57,24 @@ This is where you _actually_ start using CRSF for Arduino.
   - `true` if initialisation is successful.
   - `false` if initialisation failed.
 
-**NB:** Currently, it is _not possible_ to provide your own baud rate or serial configuration (EG `SERIAL_8N1`).  
-This is by design because CRSF for Arduino requires a baud rate of 420 KB/s & `SERIAL_8N1` configuration, & this is automatically configured for you.
+**NB:** The appropriate baud rate and configuration is done for you.
 
 The example below demonstrates how to initialise CRSF for Arduino.  
-For the sake of simplicity, _no_ defensive programming measures are in place.
+**NB:** The return check on the initialiser has been omitted for simplicity's sake.
 
 ```cpp
 #include "CRSFforArduino.h"
 
-/* CRSF for Arduino is declared as a global instance. */
-CRSFforArduino crsf = CRSFforArduino();
-
-void setup()
-{
-    /* Initialise CRSF for Arduino */
-    crsf.begin();
-
-    /* The rest of your set-up code here... */
-}
-
-void loop()
-{
-    /* Your main code here... */
-}
-```
-
-The example below demonstrates how defensive programming measures can be applied to the initialiser.  
-
-```cpp
-#include "CRSFforArduino.h"
-
-/* Only a pointer to CRSF for Arduino is declared. */
+/* Declare a null pointer to CRSF for Arduino. */
 CRSFforArduino *crsf = nullptr;
 
 void setup()
 {
-
-    /* Initialise CRSF for Arduino using defensive programming techniques. */
+    /* Instantiate CRSF for Arduino. */
     crsf = new CRSFforArduino();
-    if (crsf != NULL)
-    {
-        /* A defensive programming measure for the initialiser is to check that the return value is true.
-        Any value other than true is an initialisation failure. */
-        if (crsf.begin() != true)
-        {
-            /* Here is where you can catch the error.
-            For the purposes of this example, code execution simply stops here. */
-            while (true)
-            {
-                ;
-            }
-        }
-    }
-    else
-    {
-        /* If no memory is allocated for CRSF for Arduino then it simply cannot be initialised.
-        As a defensive programming measure, you can catch the memory allocation error here.
-        For the purposes of this example, code execution simply stops here. */
-        while (true)
-        {
-            ;
-        }
-    }
+
+    /* Initialise CRSF for Arduino. */
+    crsf->begin();
 }
 
 void loop()
@@ -226,3 +93,166 @@ This de-initialises CRSF for Arduino by disabling hardware serial communications
 This _does not_ delete any previously allocated memory for CRSF for Arduino.  
 You MUST delete this memory yourself using `delete <YOUR_CRSF_OBJECT>`, where `<YOUR_CRSF_OBJECT>` is the name you gave to your instance of CRSF for Arduino. EG If you're following the examples above, the name given is `crsf`. So `delete crsf;`
 
+The example below shows how to _correctly_ de-initialise CRSF for Arduino and free up the resources that were allocated to it.  
+In this example, a limited number of executions are done _before_ CRSF for Arduino is completely destroyed.
+
+```cpp
+#include "CRSFforArduino.h"
+
+int loopExecutions = 0;
+
+CRSFforArduino *crsf = nullptr;
+
+void setup()
+{
+    crsf = new CRSFforArduino();
+
+    if (crsf->begin() != true)
+    {
+        /* CRSF for Arduino failed to initialise.
+        Clean-up the resources that it previously allocated, and then free up the memory it allocated. */
+        crsf->end();
+        delete crsf;
+        crsf = nullptr;
+    }
+}
+
+void loop()
+{
+    /* Guard CRSF for Arduino's API with a null check. */
+    if (crsf != nullptr)
+    {
+        /* Increment the loop executions counter. */
+        loopExecutions++;
+
+        /* After five loop executions, destroy CRSF for Arduino. */
+        if (loopExecutions >= 5)
+        {
+            crsf->end();
+            delete crsf;
+            crsf = nullptr;
+        }
+    }
+}
+```
+
+### Running CRSF for Arduino
+
+CRSF for Arduino uses an event-driven API for reading RC Channels, Link Statistics, and setting Flight Modes.  
+These events are handled internally and they have their own respective callback functions that you can register in your sketches.
+
+#### The main function
+
+- `CRSFforArduino::update()`
+
+This function must be placed inside your main `loop()`, or in some other function or service routine that is updated as quickly as possible.  
+It should be updated at least every 4 milliseconds or faster.
+
+```cpp
+#include "CRSFforArduino.h"
+
+CRSFforArduino *crsf = nullptr;
+
+void setup()
+{
+    crsf = new CRSFforArduino();
+
+    /* Initialise CRSF for Arduino, and clean up
+    any allocated resources if initialisation fails. */
+    if (crsf->begin() != true)
+    {
+        crsf->end();
+        delete crsf;
+        crsf = nullptr;
+    }
+}
+
+void loop()
+{
+    /* Guard CRSF for Arduino's API with a null check. */
+    if (crsf != nullptr)
+    {
+        /* Call CRSF for Arduino's main function here. */
+        crsf->update();
+    }
+}
+```
+
+#### Events - Link Statistics
+
+This is your first port of call, because it gives you insight as to the stability of your receiver's connection with your transmitter.  
+Here, you have access to RSSI, Link Quality, Signal-to-Noise Ratio, and Transmitter Power.
+
+- `CRSFforArduino::setLinkStatisticsCallback(void (*callback)(serialReceiverLayer::link_statistics_t linkStatistics))`
+
+```cpp
+#include "CRSFforArduino.h"
+
+CRSFforArduino *crsf = nullptr;
+
+void onLinkStatisticsUpdate(serialReceiverLayer::link_statistics_t);
+
+void setup()
+{
+    crsf = new CRSFforArduino();
+
+    /* Initialise CRSF for Arduino. */
+    if (crsf->begin() == true)
+    {
+        /* CRSF for Arduino initialised successfully.
+        We can now register the Link Statistics event. */
+        crsf->setLinkStatisticsCallback(onLinkStatisticsUpdate);
+    }
+    else
+    {
+        /* Clean up any resources,
+        if initialisation fails. */
+        crsf->end();
+        delete crsf;
+        crsf = nullptr;
+    }
+}
+
+void loop()
+{
+    /* Guard CRSF for Arduino's API with a null check. */
+    if (crsf != nullptr)
+    {
+        /* Call CRSF for Arduino's main function here. */
+        crsf->update();
+    }
+}
+
+void onLinkStatisticsUpdate(serialReceiverLayer::link_statistics_t linkStatistics)
+{
+    /* This is your Link Statistics Event Callback.
+    By using the linkStatistics parameter that's passed in,
+    you have access to the following:
+    - linkStatistics.rssi
+    - linkStatistics.lqi
+    - linkStatistics.snr
+    - linkStatistics.tx_power
+
+    For the purposes of this example, these values are simply
+    printed to the Serial Monitor at a rate of 5 Hz. */
+
+    static unsigned long lastPrint = 0;
+    if (millis() - lastPrint >= 200)
+    {
+        lastPrint = millis();
+        Serial.print("Link Statistics: ");
+        Serial.print("RSSI: ");
+        Serial.print(linkStatistics.rssi);
+        Serial.print(", Link Quality: ");
+        Serial.print(linkStatistics.lqi);
+        Serial.print(", Signal-to-Noise Ratio: ");
+        Serial.print(linkStatistics.snr);
+        Serial.print(", Transmitter Power: ");
+        Serial.println(linkStatistics.tx_power);
+    }
+}
+```
+
+#### Events - RC Channels
+
+#### Events - Flight Modes
