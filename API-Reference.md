@@ -588,6 +588,8 @@ In either case, the API functions are universal, and are as follows:
 
 ##### Standard Flight Modes
 
+The example below is a sample of how Flight Modes `MAY` be implemented in your firmware.
+
 ```cpp
 #include "CRSFforArduino.hpp"
 
