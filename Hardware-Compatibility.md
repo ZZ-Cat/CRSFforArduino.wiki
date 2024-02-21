@@ -225,3 +225,7 @@ CRSF for Arduino is compatible with a diverse range of targets that are from the
 
 - Teensy 3.x
 - Teensy 4.x
+
+## Compatible receivers
+
+Any receiver that uses ExpressLRS or TBS Crossfire firmwares can be used with CRSF for Arduino.
