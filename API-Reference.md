@@ -616,7 +616,7 @@ void setup()
 {
     /* Initialise CRSF for Arduino. */
     crsf = new CRSFforArduino();
-    if (crsf->begin() == true)
+    if (crsf->begin() != false)
     {
         /* CRSF for Arduino initialised successfully.
         Now, the Flight Modes can be configured. */
@@ -633,6 +633,16 @@ void setup()
         crsf->end();
         delete crsf;
         crsf = nullptr;
+    }
+}
+
+void loop()
+{
+    /* Guard CRSF for Arduino's API functions. */
+    if (crsf != nullptr)
+    {
+        /* Run CRSF for Arduino's main function. */
+        crsf->update();
     }
 }
 
