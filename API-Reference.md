@@ -1,8 +1,141 @@
 ## Overview
 
 By design, the API is meant to be simplistic & easy to integrate into your existing sketches/projects.  
-
 Code examples are provided as 'pseudo-code' to help convey the context of a particular function and how it should be used.
+
+## Resource management
+
+You will see references to keywords such as `new` and `delete`, plus references to CRSF for Arduino being globally declared as a null pointer, and being initialised _only_ when needed. This is in stark contrast to how Arduino teaches you how to manage objects.
+
+To convey the point (using CRSF for Arduino in the examples) here, _this_ is what Arduino teaches you:
+
+```cpp
+/* Add the class' header to my "sketch". */
+#include "CRSFforArduino.h"
+
+/* Global declaration and initialisation of a class. */
+CRSFforArduino crsf = CRSFforArduino();
+
+void setup()
+{
+    /* Initialise the class. */
+    crsf.begin();
+}
+
+void loop()
+{
+    /* Run the class' main function. */
+    crsf.update();
+}
+```
+
+So, what if your firmware is finished using the class object?  
+You would do something like _this_ in your `loop()`, right?
+
+```cpp
+void loop()
+{
+    /* Simulate the class object's main function running for 15 seconds, and then ending itself. */
+    static bool crsfEnded = false;
+
+    if (crsfEnded == false)
+    {
+        static uint32_t start = millis();
+        uint32_t now = millis();
+
+        /* Run the main function for 15 seconds. */
+        if (now - start <= 15000)
+        {
+            crsf.update();
+        }
+        else
+        {
+            /* The class has finished running.
+            It's time to end it. */
+            crsf.end();
+
+            /* Set the flag to tell the rest
+            of the sketch that we are done here. */
+            crsfEnded = true;
+        }
+    }
+}
+```
+
+While this is "simple" and "easy-to-read", it is _bad practice._  
+What you have essentially done here is you have created a [memory leak.](https://www.geeksforgeeks.org/memory-leak-in-c-and-how-to-avoid-it/)  
+In the context of embedded systems (which often has _very_ small flash memory footprints), memory leaks `MUST` be avoided.  
+This is because a memory leak eventually consumes _all_ available memory, and a system failure will result from the next call to allocate memory that simply does not exist. IE There is not enough memory available to allocate to something, resulting in the target micro-controller crashing or "locking up".
+
+You do the maths about what happens if your embedded micro-controller is in say, for example, your home-brewed flight controller that you have put in one of your prized ~~expensive~~ helicopters, and that memory leak causes the system failure that I have described here.
+
+Allow me to show you the light among the darkness.  
+A better way to manage resources is to, first off, declare your class objects as null pointers, like so...
+
+```cpp
+/* Add the class' header to my "sketch". */
+#include "CRSFforArduino.h"
+
+/* Global class declaration as a null pointer. */
+CRSFforArduino *crsf = nullptr;
+```
+
+This means _no_ resources (IE memory and hardware) will be allocated _until_ you tell it to do so.  
+This _also_ means that, when resources _are_ allocated, none of those resources will be freed _until_ you tell your firmware to do so.  
+Fortunately, I have taken _great care_ with respect to how CRSF for Arduino manages resources.  
+In the example below, I show you how to allocate memory and hardware, plus how to free those resources up when your firmware is finished using CRSF for Arduino...
+
+```cpp
+void setup()
+{
+    /* Allocate the required memory for the class. */
+    crsf = new CRSFforArduino();
+
+    /* Allocate the required hardware of the class. */
+    if (crsf->begin() == true)
+    {
+        /* Hardware allocated successfully.
+        The rest of the class' functionality may be initialised here. */
+    }
+    else
+    {
+        /* Hardware allocation failed.
+        Anything that succeeded during the call to 'begin()' MUST be
+        freed to avoid hardware and memory leaks. */
+        crsf->end();
+        delete crsf;
+        crsf = nullptr;
+    }
+}
+
+void loop()
+{
+    /* Guard the class' API functions from being accessed
+    if the resources allocated were freed. */
+    if (crsf != nullptr)
+    {
+        static uint32_t start = millis();
+        uint32_t now = millis();
+
+        /* Run the class' main function for 15 seconds. */
+        if (now - start <= 15000)
+        {
+            crsf->update();
+        }
+        else
+        {
+            /* Timeout expired.
+            All resources that were allocated MUST be freed,
+            starting with freeing up the hardware. */
+            crsf->end();
+
+            /* Free up the memory that was allocated. */
+            delete crsf;
+            crsf = nullptr;
+        }
+    }
+}
+```
 
 ## The API
 
