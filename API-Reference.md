@@ -1,7 +1,8 @@
 ## Overview
 
 By design, the API is meant to be simplistic & easy to integrate into your existing sketches/projects.  
-Code examples are provided as 'pseudo-code' to help convey the context of a particular function and how it should be used.  
+Code examples are provided as 'pseudo-code' to help convey the context of a particular function and how it should be used.
+
 Resource management is provided here to explain how the resources (IE memory and hardware) used by CRSF for Arduino can be dynamically allocated as-and-when needed, in order to prevent memory and hardware leaks. Emphasis is placed on memory leaks in particular, because of how vulnerable embedded systems are to it, and because memory leaks are normalised in the maker space. Especially with those that are using the Arduino ecosystem.
 
 ## Resource management
