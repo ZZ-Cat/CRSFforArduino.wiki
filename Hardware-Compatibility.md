@@ -220,6 +220,8 @@ CRSF for Arduino is compatible with a diverse range of targets that are from the
   - Nucleo F767ZI
   - Nucleo H723ZG
   - Nucleo H743ZI
-- Teensy
-  - Teensy 3.x
-  - Teensy 4.x
+
+#### Teensy
+
+- Teensy 3.x
+- Teensy 4.x
