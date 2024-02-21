@@ -4,9 +4,9 @@ This is where you will find all the information you need in order to use CRSF fo
 
 ## Contents
 
-- [What is CRSF for Arduino?](../What-is-CRSF-for-Arduino)
-- [Hardware Compatibility](../Hardware-Compatibility)
+- [What is CRSF for Arduino?](../wiki/What-is-CRSF-for-Arduino)
+- [Hardware Compatibility](../wiki/Hardware-Compatibility)
 - **TO-DO:** Getting Started
 - **TO-DO:** Configuration (IE `CFA_Config.hpp`) and Functionality (IE RC Channels, Telemetry, Flight Modes)
-- [The API](../API-Reference)
+- [The API](../wiki/API-Reference)
 - **TO-DO:** Contributing
