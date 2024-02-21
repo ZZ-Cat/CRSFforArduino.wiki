@@ -551,3 +551,152 @@ void onReceiveRcChannels(serialReceiverLayer::rcChannels_t *rcData)
 ```
 
 #### Events - Flight Modes
+
+Flight Modes are divided up into two subsections:
+
+1. [Standard modes](#standard-flight-modes)
+  These are based on the Flight Modes used by Betaflight 4.3.
+2. [Custom modes](#custom-flight-modes)
+  You assign a text-based string to your desired flight mode.
+
+In either case, the API functions are universal, and are as follows:
+
+- `CRSFforArduino::setFlightMode(serialReceiverLayer::flightModeId_t flightModeId, const char *flightModeName, uint8_t channel, uint16_t min, uint16_t max)`
+  - Use this to set your desired Flight Mode, assign the Flight Mode to your desired RC Channel, and provide the minimum and maximum values in which the Flight Mode will be active.
+  - Parameters:
+    - `flightModeId`
+      - This is the index ID of your chosen Flight Mode.
+    - `flightModeName`
+      - This is where you provide your Flight Mode with a name.
+        It is particularly useful with Custom Flight Modes.
+    - `channel`
+      - The channel number you are assigning your flight mode to.
+        When _this_ channel is between the `min` and `max` values, this Flight Mode is active.
+    - `min`
+      - The minimum channel value (in microseconds) that the Flight Mode will be activated.
+    - `max`
+      - The maximum channel value (in microseconds) that the Flight Mode will be activated.
+  - Return type: `bool`
+    - `true` if the Flight Mode was set.
+    - `false` otherwise.
+      Additionally, if `CRSF_FLIGHTMODES_ENABLED` in `CFA_Config.hpp` is `0`, `setFlightMode()` will always return `false`.
+- `CRSFforArduino::setFlightModeCallback(void (*callback)(serialReceiverLayer::flightModeId_t flightMode))`
+  - This is where you set the callback handler for the Flight Modes Event.
+  - Parameter:
+    - `flightMode`
+      - This is automatically passed in, and you can read from this inside the Flight Modes Event Callback to determine what Flight Mode is active.
+
+##### Standard Flight Modes
+
+```cpp
+#include "CRSFforArduino.hpp"
+
+#define FLIGHT_MODE_ARM_CHANNEL 5
+#define FLIGHT_MODE_ARM_MIN     1000
+#define FLIGHT_MODE_ARM_MAX     1800
+
+#define FLIGHT_MODE_ACRO_CHANNEL 6
+#define FLIGHT_MODE_ACRO_MIN     750
+#define FLIGHT_MODE_ACRO_MAX     1250
+
+#define FLIGHT_MODE_ANGLE_CHANNEL 6
+#define FLIGHT_MODE_ANGLE_MIN     1250
+#define FLIGHT_MODE_ANGLE_MAX     1750
+
+#define FLIGHT_MODE_HORIZON_CHANNEL 6
+#define FLIGHT_MODE_HORIZON_MIN     1750
+#define FLIGHT_MODE_HORIZON_MAX     2250
+
+CRSFforArduino *crsf = nullptr;
+
+/* Declare the onFlightModeUpdate callback function. */
+void onFlightModeUpdate(serialReceiverLayer::flightModeId_t);
+
+void setup()
+{
+    /* Initialise CRSF for Arduino. */
+    crsf = new CRSFforArduino();
+    if (crsf->begin() == true)
+    {
+        /* CRSF for Arduino initialised successfully.
+        Now, the Flight Modes can be configured. */
+        crsf->setFlightMode(serialReceiverLayer::FLIGHT_MODE_DISARMED, FLIGHT_MODE_ARM_CHANNEL, FLIGHT_MODE_ARM_MIN, FLIGHT_MODE_ARM_MAX);
+        crsf->setFlightMode(serialReceiverLayer::FLIGHT_MODE_ACRO, FLIGHT_MODE_ACRO_CHANNEL, FLIGHT_MODE_ACRO_MIN, FLIGHT_MODE_ACRO_MAX);
+        crsf->setFlightMode(serialReceiverLayer::FLIGHT_MODE_ANGLE, FLIGHT_MODE_ANGLE_CHANNEL, FLIGHT_MODE_ANGLE_MIN, FLIGHT_MODE_ANGLE_MAX);
+        crsf->setFlightMode(serialReceiverLayer::FLIGHT_MODE_HORIZON, FLIGHT_MODE_HORIZON_CHANNEL, FLIGHT_MODE_HORIZON_MIN, FLIGHT_MODE_HORIZON_MAX);
+
+        crsf->setFlightModeCallback(onFlightModeUpdate);
+    }
+    else
+    {
+        /* CRSF for Arduino failed to initialise. */
+        crsf->end();
+        delete crsf;
+        crsf = nullptr;
+    }
+}
+
+void onFlightModeUpdate(serialReceiverLayer::flightModeId_t flightMode)
+{
+    /* This is where you would normally write your own Flight Modes implementation.
+    For the purposes of this example, the current Flight Mode is printed to the Serial Monitor. */
+
+    /* Are we disarmed? */
+    bool isDisarmed = true;
+    if (flightMode != serialReceiverLayer::FLIGHT_MODE_DISARMED)
+    {
+        isDisarmed = false;
+    }
+    else if (isFailsafeActive)
+    {
+        isDisarmed = true;
+    }
+
+    /* Update the flight mode telemetry with the new value. */
+    crsf->telemetryWriteFlightMode(flightMode, isDisarmed);
+
+    /* Print the flight mode to the Serial Monitor, but only if the flight mode has changed. */
+    static serialReceiverLayer::flightModeId_t lastFlightMode = serialReceiverLayer::FLIGHT_MODE_DISARMED;
+    if (flightMode != lastFlightMode)
+    {
+        lastFlightMode = flightMode;
+
+        Serial.print("[Sketch | INFO]: Flight Mode: ");
+        switch (flightMode)
+        {
+            case serialReceiverLayer::FLIGHT_MODE_DISARMED:
+                Serial.println("Disarmed");
+                break;
+            case serialReceiverLayer::FLIGHT_MODE_ACRO:
+                Serial.println("Acro");
+                break;
+            case serialReceiverLayer::FLIGHT_MODE_WAIT:
+                Serial.println("Wait for GPS Lock");
+                break;
+            case serialReceiverLayer::FLIGHT_MODE_FAILSAFE:
+                Serial.println("Failsafe");
+                break;
+            case serialReceiverLayer::FLIGHT_MODE_GPS_RESCUE:
+                Serial.println("GPS Rescue");
+                break;
+            case serialReceiverLayer::FLIGHT_MODE_PASSTHROUGH:
+                Serial.println("Passthrough");
+                break;
+            case serialReceiverLayer::FLIGHT_MODE_ANGLE:
+                Serial.println("Angle");
+                break;
+            case serialReceiverLayer::FLIGHT_MODE_HORIZON:
+                Serial.println("Horizon");
+                break;
+            case serialReceiverLayer::FLIGHT_MODE_AIRMODE:
+                Serial.println("Airmode");
+                break;
+            default:
+                Serial.println("Unknown");
+                break;
+        }
+    }
+}
+```
+
+##### Custom Flight Modes
