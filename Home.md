@@ -9,4 +9,3 @@ This is where you will find all the information you need in order to use CRSF fo
 - [Getting Started](Getting-Started)
 - [Configuration and Functionality](Configuration-and-Functionality)
 - [The API](API-Reference)
-- **TO-DO:** Contributing
