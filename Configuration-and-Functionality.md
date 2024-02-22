@@ -117,3 +117,21 @@ At the end of `CFA_Config.hpp` there are compiler warnings and asserts that will
 | Leaving `CRSF_TELEMETRY_ENABLED` enabled, but you individually disabled _all_ telemetry types - EG Barometric altitude, attitude, battery, and GPS telemetry | Assert Failure | If you want to _globally disable_ telemetry, set `CRSF_TELEMETRY_ENABLED` to `0` instead of doing _this._ |
 
 ## Functionality
+
+### Baud rate configuration
+
+When you initialise CRSF for Arduino, the UART baud rate is internally set to 420,000 and configured as 8-bits per byte, no parity, and one stop bit.
+
+### Transparent functionality
+
+CRSF for Arduino is designed to be transparent to your sketches.  
+What this means is you can write in CRSF for Arduino's API functions in your sketches, and those functions `MAY` be disabled by their governing pre-processor define(s) in `CFA_Config.hpp`. Your sketch will still compile, flash, and function as though nothing has happened.  
+For example: If it's your intention to have RC Channels and Telemetry in your sketch, and `CRSF_TELEMETRY_ENABLED` is disabled at compile time, you will notice that everything compiles and flashes seamlessly. But, you have your RC channels, but no telemetry.
+
+The rationale behind this is if you _do_ happen to write in one (or more) API function(s) that are disabled in `CFA_Config.hpp`, your compiler won't terminate the compilation process, let alone yell at you for it.  
+This is to save time for different projects and/or for testing certain aspects of your project in isolation.
+
+Keep in mind that if you do flash your target hardware and your source code contains one (or more) API function(s) that are disabled, the functionality that would otherwise be introduced will simply not be there.
+
+This is by design, and it is normal behaviour.
+If something simply is "not working", check your wiring, then check your `CFA_Config.hpp`. Chances are, you have flashed your target with something that you did not enable beforehand.
