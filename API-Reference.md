@@ -286,6 +286,8 @@ These events are handled internally and they have their own respective callback 
 This function must be placed inside your main `loop()`, or in some other function or service routine that is updated as quickly as possible.  
 It should be updated at least every 4 milliseconds or faster.
 
+The example below is a sample of how CRSF for Arduino's main function `SHOULD` be implemented in your firmware.
+
 ```cpp
 #include "CRSFforArduino.h"
 
@@ -319,9 +321,22 @@ void loop()
 #### Events - Link Statistics
 
 This is your first port of call, because it gives you insight as to the stability of your receiver's connection with your transmitter.  
-Here, you have access to RSSI, Link Quality, Signal-to-Noise Ratio, and Transmitter Power.
+Here, you have access to the following information:
+
+- RSSI (dBm)
+- Link Quality Information (%)
+- Signal-to-Noise Ratio (dB)
+- Transmitter Module Power (W)
+
+The following API function is used to set the Link Statistics callback handler:
 
 - `CRSFforArduino::setLinkStatisticsCallback(void (*callback)(serialReceiverLayer::link_statistics_t linkStatistics))`
+  - This API function is used to set the Link Statistics callback handler.
+  - Parameter:
+    - `linkStatistics`
+      - This structure contains all of your link statistics data.
+
+The example below is a sample of how Link Statistics `MAY` be implemented in your firmware.
 
 ```cpp
 #include "CRSFforArduino.h"
@@ -394,17 +409,18 @@ void onLinkStatisticsUpdate(serialReceiverLayer::link_statistics_t linkStatistic
 #### Events - RC Channels
 
 Setting up RC channels is done by telling CRSF for Arduino what callback handler you are using.  
-There are two ways to implement RC channels in your projects:
-
-1. Process your RC channels in total isolation - IE Within the context of your desired RC Channels Callback Handler.
-2. Copy the parameter passed in by the callback to a globally declared instance of `serialReceiverLayer::rcChannels_t`.
-
-You decide which method is best for your application. The examples provided in this section will walk you through both implementation techniques.
+You can do this using this API function:
 
 - `CRSFforArduino::setRcChannelsCallback(void (*callback)(serialReceiverLayer::rcChannels_t *rcChannels))`
+  - This sets the callback handler function for your RC Channels.
+  - Parameter:
+    - `rcChannels`
+      - This structure is automatically passed in, and it contains all sixteen of your RC channels, plus an additional fail-safe flag.
 
 **NB:** The RC Channels values themselves are _raw_ values. IE These are the values that have come _directly_ off of your receiver.  
 If you need to convert these values over to "microseconds", you `SHOULD` use `CRSFforArduino::rcToUs(uint16_t rc)`.
+
+The example below is a sample of how RC Channels `MAY` be implemented in your firmware.
 
 ```cpp
 #include "CRSFforArduino.h"
@@ -712,3 +728,124 @@ void onFlightModeUpdate(serialReceiverLayer::flightModeId_t flightMode)
 ```
 
 ##### Custom Flight Modes
+
+The example below is a sample of how Custom Flight Modes `MAY` be implemented in your firmware.
+Helicopter-centric flight modes (IE "Normal", "Idle-Up 1", and "Idle-Up 2") are used to convey the implementation of Custom Flight Modes.
+
+```cpp
+#include "CRSFforArduino.hpp"
+
+#define FLIGHT_MODE_ARM_CHANNEL 5
+#define FLIGHT_MODE_ARM_MIN     1000
+#define FLIGHT_MODE_ARM_MAX     1800
+
+#define FLIGHT_MODE_NORMAL_CHANNEL  6
+#define FLIGHT_MODE_NORMAL_MIN      750
+#define FLIGHT_MODE_NORMAL_MAX      1250
+
+#define FLIGHT_MODE_IDLEUP1_CHANNEL   6
+#define FLIGHT_MODE_IDLEUP1_MIN       1250
+#define FLIGHT_MODE_IDLEUP1_MAX       1750
+
+#define FLIGHT_MODE_IDLEUP2_CHANNEL   6
+#define FLIGHT_MODE_IDLEUP2_MIN       1750
+#define FLIGHT_MODE_IDLEUP2_MAX       2250
+
+CRSFforArduino *crsf = nullptr;
+
+/* Declare the onFlightModeUpdate callback function. */
+void onFlightModeUpdate(serialReceiverLayer::flightModeId_t);
+
+void setup()
+{
+    /* Initialise CRSF for Arduino. */
+    crsf = new CRSFforArduino();
+    if (crsf->begin() != false)
+    {
+        /* CRSF for Arduino initialised successfully.
+        Now, the Flight Modes can be configured. */
+        crsf->setFlightMode(serialReceiverLayer::FLIGHT_MODE_DISARMED, "Disarmed", FLIGHT_MODE_ARM_CHANNEL, FLIGHT_MODE_ARM_MIN, FLIGHT_MODE_ARM_MAX);
+        crsf->setFlightMode(serialReceiverLayer::CUSTOM_FLIGHT_MODE1, "Normal", FLIGHT_MODE_NORMAL_CHANNEL, FLIGHT_MODE_NORMAL_MIN, FLIGHT_MODE_NORMAL_MAX);
+        crsf->setFlightMode(serialReceiverLayer::CUSTOM_FLIGHT_MODE2, "Idle-Up 1", FLIGHT_MODE_IDLEUP1_CHANNEL, FLIGHT_MODE_IDLEUP1_MIN, FLIGHT_MODE_IDLEUP1_MAX);
+        crsf->setFlightMode(serialReceiverLayer::CUSTOM_FLIGHT_MODE3, "Idle-Up 2", FLIGHT_MODE_IDLEUP2_CHANNEL, FLIGHT_MODE_IDLEUP2_MIN, FLIGHT_MODE_IDLEUP2_MAX);
+
+        crsf->setFlightModeCallback(onFlightModeUpdate);
+    }
+    else
+    {
+        /* CRSF for Arduino failed to initialise. */
+        crsf->end();
+        delete crsf;
+        crsf = nullptr;
+    }
+}
+
+void loop()
+{
+    /* Guard CRSF for Arduino's API functions. */
+    if (crsf != nullptr)
+    {
+        /* Run CRSF for Arduino's main function. */
+        crsf->update();
+    }
+}
+
+void onFlightModeUpdate(serialReceiverLayer::flightModeId_t flightMode)
+{
+    /* This is where you would normally write your own Flight Modes implementation.
+    For the purposes of this example, the current Flight Mode is printed to the Serial Monitor. */
+
+    /* Are we disarmed? */
+    bool isDisarmed = true;
+    if (flightMode != serialReceiverLayer::FLIGHT_MODE_DISARMED)
+    {
+        isDisarmed = false;
+    }
+    else if (isFailsafeActive)
+    {
+        isDisarmed = true;
+    }
+
+    /* Update the flight mode telemetry with the new value. */
+    crsf->telemetryWriteFlightMode(flightMode, isDisarmed);
+
+    /* Print the flight mode to the Serial Monitor, but only if the flight mode has changed. */
+    static serialReceiverLayer::flightModeId_t lastFlightMode = serialReceiverLayer::FLIGHT_MODE_DISARMED;
+    if (flightMode != lastFlightMode)
+    {
+        lastFlightMode = flightMode;
+
+        Serial.print("[Sketch | INFO]: Flight Mode: ");
+        switch (flightMode)
+        {
+            case serialReceiverLayer::FLIGHT_MODE_DISARMED:
+                Serial.println("Disarmed");
+                break;
+            case serialReceiverLayer::CUSTOM_FLIGHT_MODE1:
+                Serial.println("Normal");
+                break;
+            case serialReceiverLayer::FLIGHT_MODE_WAIT:
+                Serial.println("Wait for GPS Lock");
+                break;
+            case serialReceiverLayer::FLIGHT_MODE_FAILSAFE:
+                Serial.println("Failsafe");
+                break;
+            case serialReceiverLayer::FLIGHT_MODE_GPS_RESCUE:
+                Serial.println("GPS Rescue");
+                break;
+            case serialReceiverLayer::FLIGHT_MODE_PASSTHROUGH:
+                Serial.println("Passthrough");
+                break;
+            case serialReceiverLayer::CUSTOM_FLIGHT_MODE2:
+                Serial.println("Idle-Up 2");
+                break;
+            case serialReceiverLayer::CUSTOM_FLIGHT_MODE3:
+                Serial.println("Idle-Up 3");
+                break;
+            default:
+                Serial.println("Unknown");
+                break;
+        }
+    }
+}
+```
