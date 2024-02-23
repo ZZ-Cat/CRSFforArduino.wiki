@@ -920,3 +920,91 @@ You can implemet Telemetry in your firmware with the following API functions:
     - `satellites`  
       Number of satellites in view of the GPS.  
       This is an indicator of how accurate the aforementioned GPS data is.
+
+The code example below demonstrates how Telemetry `MAY` be implemented in your firmware.  
+**NB:** "Sensor Values" are picked by arbitrary numbers or are randomly generated.  
+In a real situation, you `MUST` provide your own sensor drivers to provide accurate data for your Telemetry.
+
+```cpp
+#include "CRSFforArduino.hpp"
+
+CRSFforArduino *crsf = nullptr;
+
+/* Initialise the attitude telemetry with default values. */
+int16_t roll = 0;  // Roll is in decided degrees (eg -200 = -20.0 degrees).
+int16_t pitch = 0; // Pitch is in decided degrees (eg 150 = 15.0 degrees).
+uint16_t yaw = 0;  // Yaw is in decided degrees (eg 2758 = 275.8 degrees).
+
+/* Initialise the barometric altitude telemetry with default values. */
+uint16_t baroAltitude = 0; // Barometric altitude is in decimetres (eg 10 = 1.0 metres).
+int16_t verticalSpeed = 0; // Vertical speed is in centimetres per second (eg 50 = 0.5 metres per second).
+
+/* Initialise the battery sensor telemetry with default values. */
+float batteryVoltage = 420.0F; // Battery voltage is in millivolts (mV * 100).
+float batteryCurrent = 000.0F; // Battery current is in milliamps (mA * 10).
+uint32_t batteryFuel = 100;    // Battery fuel is in milliamp hours (mAh).
+uint8_t batteryPercent = 100;  // Battery percentage remaining is in percent (0 - 100).
+
+/* Initialise the GPS telemetry data with default values. */
+float latitude = -41.18219482686493F; // Latitude is in decimal degrees.
+float longitude = 174.9497131419602F; // Longitude is in decimal degrees.
+float altitude = 100.0F;              // Altitude is in centimetres.
+float speed = 0.0F;                   // Speed is in cm/s
+float groundCourse = 275.8F;          // Ground Course is in degrees.
+uint8_t satellites = 7;               // 7 satellites are in view (implies a 3D fix).
+
+void pollSensors();
+
+void setup()
+{
+    /* Initialise CRSF for Arduino. */
+    crsf = new CRSFforArduino();
+    if (crsf->begin() != false)
+    {
+        /* CRSF for Arduino initialised successfully.
+        Nothing to configure for this example. */
+    }
+    else
+    {
+        /* CRSF for Arduino failed to initialise. */
+        crsf->end();
+        delete crsf;
+        crsf = nullptr;
+    }
+}
+
+void loop()
+{
+    /* Guard CRSF for Arduino's API functions. */
+    if (crsf != nullptr)
+    {
+        /* Poll sensors and send telemetry. */
+        pollSensors();
+
+        /* Run CRSF for Arduino's main function. */
+        crsf->update();
+    }
+}
+
+void pollSensors()
+{
+    /* Update sensor data at a rate of 10 Hz. */
+    static unsigned long lastSensorUpdate = millis();
+    if (millis() - lastSensorUpdate >= 200)
+    {
+        lastSensorUpdate = millis();
+
+        /* Update the attitude telemetry with the new values. */
+        crsf->telemetryWriteAttitude(roll, pitch, yaw);
+
+        /* Update the barometric altitude telemetry with the new values. */
+        crsf->telemetryWriteBaroAltitude(baroAltitude, verticalSpeed);
+
+        /* Update the battery sensor telemetry with the new values. */
+        crsf->telemetryWriteBattery(batteryVoltage, batteryCurrent, batteryFuel, batteryPercent);
+
+        /* Update the GPS telemetry data with the new values. */
+        crsf->telemetryWriteGPS(latitude, longitude, altitude, speed, groundCourse, satellites);
+    }
+}
+```
