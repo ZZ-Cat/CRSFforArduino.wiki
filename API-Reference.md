@@ -570,9 +570,9 @@ void onReceiveRcChannels(serialReceiverLayer::rcChannels_t *rcData)
 
 Flight Modes are divided up into two subsections:
 
-1. [Standard modes](#standard-flight-modes)
+1. [Standard modes](#standard-flight-modes)  
   These are based on the Flight Modes used by Betaflight 4.3.
-2. [Custom modes](#custom-flight-modes)
+2. [Custom modes](#custom-flight-modes)  
   You assign a text-based string to your desired flight mode.
 
 In either case, the API functions are universal, and are as follows:
@@ -583,7 +583,7 @@ In either case, the API functions are universal, and are as follows:
     - `flightModeId`
       - This is the index ID of your chosen Flight Mode.
     - `flightModeName`
-      - This is where you provide your Flight Mode with a name.
+      - This is where you provide your Flight Mode with a name.  
         It is particularly useful with Custom Flight Modes.
     - `channel`
       - The channel number you are assigning your flight mode to.
@@ -594,7 +594,7 @@ In either case, the API functions are universal, and are as follows:
       - The maximum channel value (in microseconds) that the Flight Mode will be activated.
   - Return type: `bool`
     - `true` if the Flight Mode was set.
-    - `false` otherwise.
+    - `false` otherwise.  
       Additionally, if `CRSF_FLIGHTMODES_ENABLED` in `CFA_Config.hpp` is `0`, `setFlightMode()` will always return `false`.
 - `CRSFforArduino::setFlightModeCallback(void (*callback)(serialReceiverLayer::flightModeId_t flightMode))`
   - This is where you set the callback handler for the Flight Modes Event.
@@ -849,3 +849,74 @@ void onFlightModeUpdate(serialReceiverLayer::flightModeId_t flightMode)
     }
 }
 ```
+
+#### Telemetry
+
+CRSF for Arduino supports telemetry feedback to your controller.
+
+⚠️ **ATTENTION** ⚠️  
+CRSF for Arduino _does not_ provide _any_ hardware sensor drivers.  
+You `MUST` provide these drivers yourself.  
+There are many fantastic sensor drivers available on GitHub, PlatformIO Registry and Arduino Library Manager.  
+Writing (and maintaining) sensor drivers is outside the scope of CRSF for Arduino.
+
+You can implemet Telemetry in your firmware with the following API functions:
+
+- `CRSFforArduino::telemetryWriteAttitude(int16_t roll, int16_t pitch, int16_t yaw)`
+  - This function sends attitude telemetry back to your controller.  
+    All three parameters are in decidegress - EG Passing in a value of `100` will translate to 10 degrees on your controller's telemetry screen.  
+    If you're using either a IMU or 9-DoF fused orientation sensor, you `MAY` use the data from that sensor to provide attitude data input to the Attitude Telemetry.
+  - Parameters:
+    - `roll`  
+      Roll axis data.
+    - `pitch`  
+      Pitch axis data.
+    - `yaw`  
+      Yaw axis data.
+- `CRSFforArduino::telemetryWriteBaroAltitude(uint16_t altitude, int16_t vario)`
+  - This function sends barometric altitude and variometer telemetry back to your controller.  
+    If you have a barometric pressure sensor, you `MAY` use the data from that sensor to provide altitude and variometer data input to the Barometric Altimeter Telemetry.  
+  - Parameters:
+    - `altitude`
+      Altitude data in decimetres - EG Passing in a value of `100` will translate to 10 metres on your controller's telemetry screen.
+    - `vario`
+      Variometer (AKA "Rate-of-climb/descent") data in centimetres per second. This unit is 1:1, so a value of 10 is 10 centimetres per second on your controller's telemetry screen.
+- `CRSFforArduino::telemetryWriteBattery(float voltage, float current, uint32_t fuel, uint8_t percent)`
+  - One of the most _vital_ telemetric categories is battery telemetry.  
+    This function sends your battery telemetry back to your controller.
+  - Parameters:
+    - `voltage`  
+      Battery voltage in millivolts * 100 - EG Passing in a value of `380.0F` will translate to 3.8 volts on your controller's telemetry screen.
+    - `current`
+      Current drawn in milliamperes * 10 - EG Passing in a value of `150.0F` will translate to 1.5 amperes on your controller's telemetry screen.
+    - `fuel`
+      The battery's "fuel" (AKA The amount of energy the battery has consumed) in milliampere-hours. This unit is 1:1, so passing in a value of `2200` will translate to 2200 mAh on your controller's telemetry screen.  
+      **NB:** You will need to provide your own calculations for `fuel`, as none is provided for you.  
+    - `percent`
+      The remaining percentage of your battery's "fuel" as a percentage of the maximum "fuel" available.  
+      **NB:** You will need to provide your own calculations for `percentage`, as none is provided for you.  
+- `CRSFforArduino::telemetryWriteFlightMode(serialReceiverLayer::flightModeId_t flightMode, bool disarmed)`
+  - This function sends the `flightMode` and whether-or-not your firmware is `disarmed` back to your controller.
+  - Parameters:
+    - `flightMode`  
+      The Flight Mode that your firmware is currently in.
+    - `disarmed`  
+      Wether-or-not your firmware is disarmed.  
+      `true` is disarmed and `false` is armed.
+`CRSFforArduino::telemetryWriteGPS(float latitude, float longitude, float altitude, float speed, float groundCourse, uint8_t satellites)`
+  - This function sends location, speed, altitude, and number of satellites in view data back to your controller.  
+    If you have a GPS/GNSS (Collectively referred to as "GPS"), you `MAY` use the data from that to provide location, altitude, speed, course, and satellites-in-view data for GPS Telemetry.
+  - Parameters:
+    - `latitude`  
+      Latitude data is in decimal degrees.
+    - `longitude`  
+      Longitude data is in decimal degrees.
+    - `altitude`  
+      Altitude data is in centimetres
+    - `speed`
+      Speed data is in centimetres per second.
+    - `groundCourse`
+      Course data is in degrees.
+    - `satellites`  
+      Number of satellites in view of the GPS.  
+      This is an indicator of how accurate the aforementioned GPS data is.
