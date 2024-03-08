@@ -7,22 +7,73 @@ In either case, both methods assume you have a basic knowledge of the developmen
 
 ## Arduino IDE Users
 
-1. Download the `Source Code (zip)` from the latest release, and save the file to a convenient location on your hard drive.
-2. Extract the top level `CRSFforArduino` folder.
-3. Copy (or move. Your choice.) the extracted `CRSFforArduino` folder to your Arduino IDE's `libraries` folder.
-
 **Caveats:**
 
 - If you already have the Arduino IDE open, you `MAY` need to restart it in order for CRSF for Arduino to appear in your `Libraries` section.  
 - When new versions of CRSF for Arduino are released, you `MAY` need to manually download and install them every time.
   This is because CRSF for Arduino is _not yet available_ in the Arduino IDE's Library Manager.
 
-## PlatformIO Users
+1. Download the `Source Code (zip)` from the latest release, and save the file to a convenient location on your hard drive.
+2. Extract the top level `CRSFforArduino` folder.
+3. Copy (or move. Your choice.) the extracted `CRSFforArduino` folder to your Arduino IDE's `libraries` folder.
 
-In your `platformio.ini` file, simply add `https://github.com/ZZ-Cat/CRSFforArduino.git @^ 1.0.0` to your `lib_deps` category.  
-PlatformIO will automatically update everything that is required, plus download and install any future updates to CRSF for Arduino that is released.
+## PlatformIO Users
 
 **Caveats:**
 
 - CRSF for Arduino is _not yet available_ in the PlatformIO Registry.
-  Fortunately, there is no need to manually check for new updates, download, and install them. PlatformIO automatically manages this.
+
+There are a few ways to install CRSF for Arduino in your project with PlatformIO.  
+The most straightforward method is the method described in the [Library Dependency](#Library-Dependency) section.  
+The second method is through the [Command Line](#Via-the-Command-Line).
+
+In either case, you are `REQUIRED` to pay close attention to the Semantic Version tag. IE the hash tag representing the specified version of CRSF for Arduino you want to use.  
+A valid version tag looks like this: `#vMAJOR.MINOR.PATCH`.  
+Where, `MAJOR` is a representation of the Major release, `MINOR` is a representation of the Minor release, and `PATCH` is a representation of releases containing bug fixes.  
+EG: `#v1.0.0` represents Version 1.0.0 of CRSF for Arduino.
+
+### Library Dependency
+
+Simply copy the following link to your `lib_deps` section of your `platformio.ini` file:
+
+```shell
+https://github.com/ZZ-Cat/CRSFforArduino.git#MAJOR.MINOR.PATCH
+```
+Simply replace the `MAJOR.MINOR.PATCH` with the desired Version of CRSF for Arduino you want to use.
+
+### Via the Command Line
+
+#### First time
+
+If this is your first time installing CRSF for Arduino, you only need to type one command into your terminal and hit enter:
+
+```shell
+pio pkg install -l https://github.com/ZZ-Cat/CRSFforArduino.git#MAJOR.MINOR.PATCH
+```
+
+Simply replace the `MAJOR.MINOR.PATCH` with the desired Version of CRSF for Arduino you want to use.
+
+#### Updating an older version
+
+This method is a little bit more involved, because you are currently `REQUIRED` to "manually" delete your existing version of CRSF for Arduino.  
+First off, delete your existing version with:
+
+```shell
+pio pkg uninstall -l https://github.com/ZZ-Cat/CRSFforArduino.git#MAJOR.MINOR.PATCH
+```
+
+In this case, `MAJOR`, `MINOR,` and `PATCH` represent your _current_ version of CRSF for Arduino.  
+If you're unsure of what version you have, you can print the version number to the Serial Monitor with the following functions in your `setup()` routine:
+
+```cpp
+Serial.print("CRSF for Arduino version: ");
+Serial.println(CRSFFORARDUINO_VERSION);
+```
+
+Next up, install the [latest](../../releases) version with the following command:
+
+```shell
+pio pkg uninstall -l https://github.com/ZZ-Cat/CRSFforArduino.git#MAJOR.MINOR.PATCH
+```
+
+In this case, `MAJOR.MINOR.PATCH` represents the latest version number of CRSF for Arduino. EG `#v1.0.1` represents Version 1.0.1.
