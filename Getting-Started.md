@@ -11,7 +11,7 @@ In either case, both methods assume you have a basic knowledge of the developmen
 > CRSF for Arduino is _not yet_ supported in the Arduino Library Manager.  
 > At this time, you are `REQUIRED` to install it _manually._
 
-1. In my [Releases](../../releases/latest) section, Download the `Source Code (ZIP)` in the `Assets` section, and save to a convenient space on your hard drive.
+1. In my [Releases](../releases/latest) section, Download the `Source Code (ZIP)` in the `Assets` section, and save to a convenient space on your hard drive.
 2. In the Arduino IDE, go to `Sketch` -> `Include Library` -> `Add .ZIP Library...`
 3. Click `CRSFforArduino-1.0.2` and Arduino IDE will automatically install it for you.
 4. Build-test one of the examples. preferably the `rc_channels` example by `File` -> `Examples` -> `CRSFforArduino` -> `rc_channels`.
