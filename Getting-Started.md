@@ -7,21 +7,22 @@ In either case, both methods assume you have a basic knowledge of the developmen
 
 ## Arduino IDE Users
 
-**Caveats:**
+> [!NOTE]
+> CRSF for Arduino is _not yet_ supported in the Arduino Library Manager.  
+> At this time, you are `REQUIRED` to install it _manually._
 
-- If you already have the Arduino IDE open, you `MAY` need to restart it in order for CRSF for Arduino to appear in your `Libraries` section.  
-- When new versions of CRSF for Arduino are released, you `MAY` need to manually download and install them every time.
-  This is because CRSF for Arduino is _not yet available_ in the Arduino IDE's Library Manager.
+1. In my [Releases](../../releases/latest) section, Download the `Source Code (ZIP)` in the `Assets` section, and save to a convenient space on your hard drive.
+2. In the Arduino IDE, go to `Sketch` -> `Include Library` -> `Add .ZIP Library...`
+3. Click `CRSFforArduino-1.0.2` and Arduino IDE will automatically install it for you.
+4. Build-test one of the examples. preferably the `rc_channels` example by `File` -> `Examples` -> `CRSFforArduino` -> `rc_channels`.
+5. Click `Verify` and the build should pass.
 
-1. Download the `Source Code (zip)` from the latest release, and save the file to a convenient location on your hard drive.
-2. Extract the top level `CRSFforArduino` folder.
-3. Copy (or move. Your choice.) the extracted `CRSFforArduino` folder to your Arduino IDE's `libraries` folder.
+If you see an error flag what tells you that the library already exists (EG you're updating from an older version), delete the version of CRSF for Arduino that is currently there, then follow the above steps from 2 onwards.
 
 ## PlatformIO Users
 
-**Caveats:**
-
-- CRSF for Arduino is _not yet available_ in the PlatformIO Registry.
+> [!NOTE]
+> CRSF for Arduino is _not yet available_ in the PlatformIO Registry.
 
 There are a few ways to install CRSF for Arduino in your project with PlatformIO.  
 The most straightforward method is the method described in the [Library Dependency](#Library-Dependency) section.  
@@ -76,4 +77,4 @@ Next up, install the [latest](../../releases) version with the following command
 pio pkg uninstall -l https://github.com/ZZ-Cat/CRSFforArduino.git#MAJOR.MINOR.PATCH
 ```
 
-In this case, `MAJOR.MINOR.PATCH` represents the latest version number of CRSF for Arduino. EG `#v1.0.1` represents Version 1.0.1.
+In this case, `MAJOR.MINOR.PATCH` represents the latest version number of CRSF for Arduino. EG `#v1.0.2` represents Version 1.0.2.
