@@ -143,9 +143,9 @@ void loop()
 
 ### Constructors & instantiation
 
-⚠️ **ATTENTION** ⚠️  
-You MUST NOT use _any_ of CRSF for Arduino's API functions before instantiation.  
-You MUST create an instance of CRSF for Arduino _before_ you can use its API.
+> [!WARNING]
+> You MUST NOT use _any_ of CRSF for Arduino's API functions before instantiation.  
+> You MUST create an instance of CRSF for Arduino _before_ you can use its API.
 
 #### Constructors
 
@@ -154,17 +154,25 @@ You MUST create an instance of CRSF for Arduino _before_ you can use its API.
 This is the default constructor. It creates an instance of CRSF for Arduino.  
 `Serial1` from the Arduino API is used to provide communications to & from your TBS Crossfire or ExpressLRS receiver.  
 In the case of STM32 targets, `Serial1` is not available on some STM32 targets.  
-Therefore, the next available `HardwareSerial` instance is automatically picked based on availability. EG CRSF for Arduino will default to `Serial2` if it's available. If `Serial2` is not available, `Serial3` is automatically picked.
+Therefore, the next available `HardwareSerial` instance is automatically picked based on availability. EG CRSF for Arduino will default to `Serial2` if it's available. If `Serial2` is not available, `Serial3` is automatically picked.  
+For ESP32 targets, pins `0` and `1` are used, or (if defined) `D0` and `D1` are used.
 
 - `CRSFforArduino(HardwareSerial *serialPort)`
 
 This constructor is where you can provide your own custom `HardwareSerial` instance.  
 This gives you the flexibility of assigning any arbitrary UART _port_ to CRSF for Arduino.
 
+- `CRSFforArduino(HardwareSerial *serialPort, int RxPin, int TxPin)`
+
+This constructor is currently specific to ESP32 targets.  
+`serialPort` is a pointer to your desired serial port object.  
+`RxPin` is your specified UART Rx pin number on your development board.  
+`TxPin` is your specified UART Tx pin number on your development board.
+
 #### Instantiation
 
 In the example below, CRSF for Arduino will use the default `HardwareSerial` instance.  
-In most cases, this is `Serial1`.
+In most cases, this is `Serial1` and the default pins are `0` for UART Rx and `1` for UART Tx.
 
 ```cpp
 #include "CRSFforArduino.h"
@@ -176,6 +184,33 @@ void setup()
 {
     /* Instantiate CRSF for Arduino. */
     crsf = new CRSFforArduino();
+}
+
+void loop()
+{
+    /* Your main code here... */
+}
+```
+
+If desired, you can customise the pin assignments either by the `HardwareSerial` pointer (if your target is SAMD21 or SAMD51 based) or you can specify the pin numbers (if your target is ESP32 based).  
+For SAMD21 and SAMD51 targets, [Adafruit](https://www.adafruit.com/) have already [documented](https://learn.adafruit.com/using-atsamd21-sercom-to-add-more-spi-i2c-serial-ports/creating-a-new-serial) how to do custom UART pin assignments. In the context of CRSF for Arduino, all you need to do is pass in your custom `Uart` object into the `CRSFforArduino(HardwareSerial *serialPort)` constructor.
+
+For ESP32 targets, _this_ is what you do...
+
+```cpp
+#include "CRSFforArduino.h"
+
+/* Define your custom UART pinouts here. */
+#define MY_UART_RX_PIN 2
+#define MY_UART_TX_PIN 3
+
+/* Declare a null pointer to CRSF for Arduino. */
+CRSFforArduino *crsf = nullptr;
+
+void setup()
+{
+    /* Instantiate CRSF for Arduino with your custom pins. */
+    crsf = new CRSFforArduino(&Serial1, MY_UART_RX_PIN, MY_UART_TX_PIN);
 }
 
 void loop()
@@ -227,9 +262,9 @@ void loop()
 
 This de-initialises CRSF for Arduino by disabling hardware serial communications with your RC receiver, & freeing up the previously configured hardware serial port.
 
-⚠️ **ATTENTION** ⚠️  
-This _does not_ delete any previously allocated memory for CRSF for Arduino.  
-You MUST delete this memory yourself using `delete <YOUR_CRSF_OBJECT>`, where `<YOUR_CRSF_OBJECT>` is the name you gave to your instance of CRSF for Arduino. EG If you're following the examples above, the name given is `crsf`. So `delete crsf;`
+> [!WARN]
+> This _does not_ delete any previously allocated memory for CRSF for Arduino.  
+> You MUST delete this memory yourself using `delete <YOUR_CRSF_OBJECT>`, where `<YOUR_CRSF_OBJECT>` is the name you gave to your instance of > CRSF for Arduino. EG If you're following the examples above, the name given is `crsf`. So `delete crsf;`
 
 The example below shows how to _correctly_ de-initialise CRSF for Arduino and free up the resources that were allocated to it.  
 In this example, a limited number of executions are done _before_ CRSF for Arduino is completely destroyed.
@@ -283,7 +318,7 @@ These events are handled internally and they have their own respective callback 
 
 - `CRSFforArduino::update()`
 
-This function must be placed inside your main `loop()`, or in some other function or service routine that is updated as quickly as possible.  
+This function `SHOULD` be placed inside your main `loop()` or in some other function or service routine that is updated as quickly as possible.  
 It should be updated at least every 4 milliseconds or faster.
 
 The example below is a sample of how CRSF for Arduino's main function `SHOULD` be implemented in your firmware.
@@ -854,13 +889,13 @@ void onFlightModeUpdate(serialReceiverLayer::flightModeId_t flightMode)
 
 CRSF for Arduino supports telemetry feedback to your controller.
 
-⚠️ **ATTENTION** ⚠️  
-CRSF for Arduino _does not_ provide _any_ hardware sensor drivers.  
-You `MUST` provide these drivers yourself.  
-There are many fantastic sensor drivers available on GitHub, PlatformIO Registry and Arduino Library Manager.  
-Writing (and maintaining) sensor drivers is outside the scope of CRSF for Arduino.
+> [!NOTE]
+> CRSF for Arduino _does not_ provide _any_ hardware sensor drivers.  
+> You `MUST` provide these drivers yourself.  
+> There are many fantastic sensor drivers available on GitHub, PlatformIO Registry and Arduino Library Manager.  
+> Writing (and maintaining) sensor drivers is outside the scope of CRSF for Arduino.
 
-You can implemet Telemetry in your firmware with the following API functions:
+You can implement Telemetry in your firmware with the following API functions:
 
 - `CRSFforArduino::telemetryWriteAttitude(int16_t roll, int16_t pitch, int16_t yaw)`
   - This function sends attitude telemetry back to your controller.  
@@ -1008,3 +1043,16 @@ void pollSensors()
     }
 }
 ```
+
+> [!TIP]
+> If you're having issues with your telemetry being slow to respond, try some of the following:
+> 
+> - Set the Telemetry Ratio on your transmitter module to suit your need.  
+>   You can do this either via the ExpressLRS Lua Script _or_ you can do this on the module itself (if applicable).  
+>   The smaller the Telemetry Ratio number is, the faster your telemetry will update. EG 1:16 is significantly faster than 1:128.
+> - Avoid the use of functions such as `delay()` and `delayMicroseconds()` in the main `loop()` of your sketches.  
+>   The use of these functions is considered bad practice, because it can cause other tasks to lag behind and completely miss their cue to operate.  
+>   If you need to keep a track of time, make use of watching the return values of either `millis()` or `micros()` in the form of time stamps and compare the last time that time stamp was updated with the latest time stamp value.
+> - Avoid long-running `for`, `while` and `do{}while(/* condition */)` statements.  
+>   The use of these loops `SHOULD` be used sparingly and their implementation `SHOULD` be restricted to iterating through data buffers or performing repetitive tasks that would otherwise involve writing finite amounts of the same function over-and-over again.
+> - If your receiver is connected to your development board through "solder-less" hook-up (AKA jumper) wires, check your connections, as these are often the causes of intermittent fail-safes and your controller spamming "telemetry lost"-"telemetry recovered".
