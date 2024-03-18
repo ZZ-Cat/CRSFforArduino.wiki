@@ -31,7 +31,7 @@ The second method is through the [Command Line](#Via-the-Command-Line).
 In either case, you are `REQUIRED` to pay close attention to the Semantic Version tag. IE the hash tag representing the specified version of CRSF for Arduino you want to use.  
 A valid version tag looks like this: `#vMAJOR.MINOR.PATCH`.  
 Where, `MAJOR` is a representation of the Major release, `MINOR` is a representation of the Minor release, and `PATCH` is a representation of releases containing bug fixes.  
-EG: `#v1.0.0` represents Version 1.0.0 of CRSF for Arduino.
+EG: `#v1.0.2` represents Version 1.0.2 of CRSF for Arduino.
 
 ### Library Dependency
 
@@ -71,7 +71,7 @@ Serial.print("CRSF for Arduino version: ");
 Serial.println(CRSFFORARDUINO_VERSION);
 ```
 
-Next up, install the [latest](../../releases) version with the following command:
+Next up, install the [latest](../releases/latest) version with the following command:
 
 ```shell
 pio pkg uninstall -l https://github.com/ZZ-Cat/CRSFforArduino.git#MAJOR.MINOR.PATCH
