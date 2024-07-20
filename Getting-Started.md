@@ -3,7 +3,7 @@ This guide will walk you through downloading CRSF for Arduino and adding it to y
 For PlatformIO users, the process is simpler and more straightforward.  
 For Arduino IDE users, the process is a bit more "hands-on".
 
-In either case, both methods assume you have a basic knowledge of the development environment you are working with, and have installed the required development board support packages for your chosen target. Keep in mind that the majority of STM32 targets are _only_ available via stm32duino, which is (sadly) _not_ available to PlatformIO. This is the same reason why Earl Phillhower's version of RP2040 support is omitted from CRSF for Arduino, due to the fact that it is currently (almost) _exclusively_ available to those that use the Arduino IDE.
+In either case, both methods assume you have a basic knowledge of the development environment you are working with, and have installed the required development board support packages for your chosen target. Keep in mind that the majority of STM32 targets are _only_ available via stm32duino, which is (sadly) _not_ available to PlatformIO. ~~This is the same reason why Earl Phillhower's version of RP2040 support is omitted from CRSF for Arduino, due to the fact that it is currently (almost) _exclusively_ available to those that use the Arduino IDE.~~ CFA now supports Earle Phillhower's Arduino-Pico package for RP2040 targets.
 
 ## Arduino IDE Users
 
