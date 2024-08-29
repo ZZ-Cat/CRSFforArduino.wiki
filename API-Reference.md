@@ -226,6 +226,8 @@ This is where you _actually_ start using CRSF for Arduino.
 #### Initialiser
 
 - `CRSFforArduino::begin()`
+  - Optional parameter:
+    - `baud_rate` - Use this to set your desired baud rate. If no value is provided, the default is the [baud rate](https://github.com/ZZ-Cat/CRSFforArduino/blob/97d4b382024aa105eb131829a77916a9716e541f/src/SerialReceiver/CRSF/CRSFProtocol.hpp#L265) defined by The Crossfire Protocol.
 - Return type: `bool`
   - `true` if initialisation is successful.
   - `false` if initialisation failed.
