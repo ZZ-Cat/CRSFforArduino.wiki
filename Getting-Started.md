@@ -3,7 +3,7 @@ This guide will walk you through downloading CRSF for Arduino and adding it to y
 For PlatformIO users, the process is simpler and more straightforward.  
 For Arduino IDE users, the process is a bit more "hands-on".
 
-In either case, both methods assume you have a basic knowledge of the development environment you are working with, and have installed the required development board support packages for your chosen target. Keep in mind that the majority of STM32 targets are _only_ available via stm32duino, which is (sadly) _not_ available to PlatformIO. ~~This is the same reason why Earl Phillhower's version of RP2040 support is omitted from CRSF for Arduino, due to the fact that it is currently (almost) _exclusively_ available to those that use the Arduino IDE.~~ CFA now supports Earle Phillhower's Arduino-Pico package for RP2040 targets.
+In either case, both methods assume you have a basic knowledge of the development environment you are working with, and have installed the required development board support packages for your chosen target. Keep in mind that the majority of STM32 targets are _only_ available via stm32duino, which is _not_ available to PlatformIO.
 
 ## Arduino IDE Users
 
@@ -13,7 +13,7 @@ In either case, both methods assume you have a basic knowledge of the developmen
 
 1. In my [Releases](../releases/latest) section, Download the `Source Code (ZIP)` in the `Assets` section, and save to a convenient space on your hard drive.
 2. In the Arduino IDE, go to `Sketch` -> `Include Library` -> `Add .ZIP Library...`
-3. Click `CRSFforArduino-1.0.2` and Arduino IDE will automatically install it for you.
+3. Click `CRSFforArduino-1.0.4` and Arduino IDE will automatically install it for you.
 4. Build-test one of the examples. preferably the `rc_channels` example by `File` -> `Examples` -> `CRSFforArduino` -> `rc_channels`.
 5. Click `Verify` and the build should pass.
 
@@ -31,7 +31,7 @@ The second method is through the [Command Line](#Via-the-Command-Line).
 In either case, you are `REQUIRED` to pay close attention to the Semantic Version tag. IE the hash tag representing the specified version of CRSF for Arduino you want to use.  
 A valid version tag looks like this: `#vMAJOR.MINOR.PATCH`.  
 Where, `MAJOR` is a representation of the Major release, `MINOR` is a representation of the Minor release, and `PATCH` is a representation of releases containing bug fixes.  
-EG: `#v1.0.3` represents Version 1.0.3 of CRSF for Arduino.
+EG: `#v1.0.4` represents Version 1.0.4 of CRSF for Arduino.
 
 ### Library Dependency
 
@@ -64,11 +64,42 @@ pio pkg uninstall -l https://github.com/ZZ-Cat/CRSFforArduino.git#MAJOR.MINOR.PA
 ```
 
 In this case, `MAJOR`, `MINOR,` and `PATCH` represent your _current_ version of CRSF for Arduino.  
-If you're unsure of what version you have, you can print the version number to the Serial Monitor with the following functions in your `setup()` routine:
+If you're unsure of what version you have, you can view CRSF for Arduino's boiler plate by defining and setting `CRSF_DEBUG_ENABLED` to `1` in `CFA_Config.hpp`, then run your sketch as normal...
 
 ```cpp
-Serial.print("CRSF for Arduino version: ");
-Serial.println(CRSFFORARDUINO_VERSION);
+#include "Arduino.h"
+#include "CRSFforArduino.hpp"
+
+CRSFforArduino *crsf = nullptr;
+
+void setup()
+{
+    // Wait for Serial Monitor to open.
+    while (!Serial)
+    {
+        delay(100);
+    }
+
+    /* ... */
+
+    // Initialise CRSF for Arduino.
+    crsf = new CRSFforArduino();
+    if (!crsf->begin())
+    {
+        delete crsf;
+        crsf = nullptr;
+
+        Serial.println("CRSF for Arduino could not initialise.");
+        Serial.flush();
+    }
+
+   /* ... */
+}
+
+void loop()
+{
+   /* ... */
+}
 ```
 
 Next up, install the [latest](../releases/latest) version with the following command:
@@ -77,4 +108,4 @@ Next up, install the [latest](../releases/latest) version with the following com
 pio pkg uninstall -l https://github.com/ZZ-Cat/CRSFforArduino.git#MAJOR.MINOR.PATCH
 ```
 
-In this case, `MAJOR.MINOR.PATCH` represents the latest version number of CRSF for Arduino. EG `#v1.0.3` represents Version 1.0.3.
+In this case, `MAJOR.MINOR.PATCH` represents the latest version number of CRSF for Arduino. EG `#v1.0.4` represents Version 1.0.4.
