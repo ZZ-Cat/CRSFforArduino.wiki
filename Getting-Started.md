@@ -5,6 +5,13 @@ For Arduino IDE users, the process is a bit more "hands-on".
 
 In either case, both methods assume you have a basic knowledge of the development environment you are working with, and have installed the required development board support packages for your chosen target. Keep in mind that the majority of STM32 targets are _only_ available via stm32duino, which is _not_ available to PlatformIO.
 
+## Versioning — which one should I use?
+
+Even though CRSF for Arduino uses the Rolling Release model instead of Point Release, its versioning is backward-compatible with traditional Point Release Semantic Versioning. This is so it can be seen by both the Arduino IDE and PlatformIO as the `library.properties` and `library.json` files expect Semantic Versioning.
+
+You SHOULD use the latest release unless you have a valid reason to have CFA's version pinned to something older.  
+Keep in mind that if you are still using v1.0.4 or older, these used the Point Release Model and I have since discontinued support for them.
+
 ## Arduino IDE Users
 
 > [!NOTE]
@@ -13,7 +20,7 @@ In either case, both methods assume you have a basic knowledge of the developmen
 
 1. In my [Releases](../releases/latest) section, Download the `Source Code (ZIP)` in the `Assets` section, and save to a convenient space on your hard drive.
 2. In the Arduino IDE, go to `Sketch` -> `Include Library` -> `Add .ZIP Library...`
-3. Click `CRSFforArduino-1.0.4` and Arduino IDE will automatically install it for you.
+3. Click `CRSFforArduino-2025.10.26` and Arduino IDE will automatically install it for you.
 4. Build-test one of the examples. preferably the `rc_channels` example by `File` -> `Examples` -> `CRSFforArduino` -> `rc_channels`.
 5. Click `Verify` and the build should pass.
 
@@ -31,7 +38,7 @@ The second method is through the [Command Line](#Via-the-Command-Line).
 In either case, you are `REQUIRED` to pay close attention to the Semantic Version tag. IE the hash tag representing the specified version of CRSF for Arduino you want to use.  
 A valid version tag looks like this: `#vMAJOR.MINOR.PATCH`.  
 Where, `MAJOR` is a representation of the Major release, `MINOR` is a representation of the Minor release, and `PATCH` is a representation of releases containing bug fixes.  
-EG: `#v1.0.4` represents Version 1.0.4 of CRSF for Arduino.
+EG: `#v2025.10.26` represents the 2025-10-26 release of CRSF for Arduino.
 
 ### Library Dependency
 
@@ -105,7 +112,7 @@ void loop()
 Next up, install the [latest](../releases/latest) version with the following command:
 
 ```shell
-pio pkg uninstall -l https://github.com/ZZ-Cat/CRSFforArduino.git#MAJOR.MINOR.PATCH
+pio pkg install -l https://github.com/ZZ-Cat/CRSFforArduino.git#MAJOR.MINOR.PATCH
 ```
 
-In this case, `MAJOR.MINOR.PATCH` represents the latest version number of CRSF for Arduino. EG `#v1.0.4` represents Version 1.0.4.
+In this case, `MAJOR.MINOR.PATCH` represents the latest version number of CRSF for Arduino. EG `#v2025.10.26` represents the 2025-10-26 release.
