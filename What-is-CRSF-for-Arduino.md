@@ -1,4 +1,4 @@
-CRSF for Arduino is a C++ library that is focused on bringing [The Crossfire Protocol](https://github.com/crsf-wg/crsf) to the Arduino ecosystem.
+CRSF for Arduino is a C++ library that is focused on bringing [The Crossfire Protocol](https://github.com/tbs-fpv/tbs-crsf-spec) to the Arduino ecosystem of compatible development boards.
 
 ## CRSF - AKA The Crossfire Protocol
 
@@ -10,7 +10,8 @@ Communication between the receiver and flight controller is facilitated by anoth
 
 Both ExpressLRS and TBS Crossfire use CRSF.
 
+The full specification of CRSF is available on TBS' [repository](https://github.com/tbs-fpv/tbs-crsf-spec/blob/main/crsf.md).
+
 ## Where and how CRSF for Arduino fits into this
 
-Currently, CRSF for Arduino focuses on communication between the receiver and the "flight controller".  
-Your target hardware (EG development board) takes the place of the "flight controller", and you have bidirectional UART communication between your receiver and your target hardware.
+Starting with RC Channels and basic telemetry, the Prime Directive of CRSF for Arduino is to implement CRSF v3 in a way that is agnostic to modern Arduino and Arduino-compatible development boards. Thus, bringing CRSF to the Arduino ecosystem.
