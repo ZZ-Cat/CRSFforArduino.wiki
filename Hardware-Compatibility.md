@@ -252,3 +252,7 @@ At some point down the track, I may consider re-factoring this with STM32Duino i
 ## Compatible receivers
 
 Any receiver that uses ExpressLRS or TBS Crossfire firmwares can be used with CRSF for Arduino.
+
+## Compatible transmitter modules (EG RadioMaster Ranger)
+
+CRSF for Arduino is _not_ compatible with any transmitter modules at this time. See [here](https://github.com/ZZ-Cat/CRSFforArduino/pull/103) for details.
