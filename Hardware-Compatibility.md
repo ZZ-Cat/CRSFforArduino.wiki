@@ -18,7 +18,21 @@ This is something of a first for any "Arduino Library", and the intention here i
 There are numerous reasons for a given target being incompatible, and most cases, it's legacy hardware with 8\~16 MHz core clock and around 16 KB (or less) of flash memory. The issue with the core clock translates _directly_ to CRSF for Arduino being unable to communicate to your receiver at the required 400K baud rate.  
 Memory incompatibility comes down to the simple fact that there isn't enough memory available on the target hardware for any firmware that uses CRSF for Arduino. CRSF for Arduino, at _bare minimum_ (IE Configured to _exclusively_ use RC Channels alone) has a memory footprint of around 20\~25 KB. Even on targets with 32 KB of flash memory, this equates to 63\~78 % of all available memory, which `MAY NOT` be sufficient for _all_ use cases that CRSF for Arduino is capable of.
 
+In the Compatibility Table, there are two "permissive incompatibility" checks and an outright "hard no" where sketch verification will outright fail. I have drawn up a table here that explains what happens when you encounter one of these:
+
+| Condition | Flag | Memo |
+| --- | --- | --- |
+| Development board, architecture, and chip are all known | None | Compilation passes; board gets flashed; firmware executes; everyone's happy. This is the desired path. |
+| Architecture and chip are known, but the development board is not | `DEVBOARD_IS_PERMISSIVELY_INCOMPATIBLE_UNKNOWN_BOARD` | Compilation passes, but a warning appears instructing you to enable `CRSF_DEBUG_ENABLED` and `CRSF_DEBUG_ENABLE_COMPATIBILITY_TABLE_OUTPUT` in `CFA_Config.hpp`. This is fine, but you may encounter issues at run-time. |
+| Architecture is known, but development board and chip are not. | `DEVBOARD_IS_PERMISSIVELY_INCOMPATIBLE_UNKNOWN_BOARD_AND_CHIP` | Here be dragons! You are more likely to encounter both compilation errors and/or run-time issues in addition to the same compile warning as the first Permissive Incompatibilty flag. |
+| Board, architecture, and chip are unknown. In other words, everything else not mentioned here. | `DEVBOARD_IS_INCOMPATIBLE` | Compilation will outright refuse, and you will not be able to flash CFA onto your chosen development board. |
+
+
 ## Is my device compatible
+
+**Short answer:** It most likely is.
+
+But _please_ check the list I have written out here and do your due diligence, lest I encounter another one of [these](https://github.com/ZZ-Cat/CRSFforArduino/issues/163).
 
 ### Architectures
 
@@ -28,14 +42,11 @@ CRSF for Arduino is compatible with a diverse range of targets that are from the
 - [RP2040](#RP2040)
 - [SAMD21](#SAMD21), [SAMD5x](#SAMD51) and [SAME5x](#SAME51)
 - [STM32](#STM32)
-  - F103
+  - F103 — End of Support.
   - F4xx
   - F7xx
   - H7xx
-- [Teensy 3.x](#Teensy)
-  - **NB:** You `SHOULD NOT` use Teensy 3.x boards for new projects, as these have been discontinued by the manufacturer.  
-    Support for Teensy 3.x boards is limited and _may_ be removed in the next `MAJOR` release.  
-    Instead, you `SHOULD` use Teensy 4.x or later.
+- [Teensy 3.x](#Teensy) — End of Support.
 - [Teensy 4.x](#Teensy)
 
 ### Targets
@@ -64,6 +75,9 @@ CRSF for Arduino is compatible with a diverse range of targets that are from the
 - SparkFun ESP32-S2 Thing Plus
 
 #### RP2040
+
+> [!note]
+> I am aware of Earle Philhower's [Raspbery Pi Pico core](https://github.com/earlephilhower/arduino-pico) for RP2040 and RP2350 boards, and I may add support for them here if this is something you want in CRSF for Arduino.
 
 - Arduino Nano RP2040 Connect
 - Raspberry Pi Pico RP2040
@@ -101,6 +115,12 @@ CRSF for Arduino is compatible with a diverse range of targets that are from the
 - Adafruit Feather M4 CAN Express
 
 #### STM32
+
+> [!note]
+> I am discontinuing support for all ST STM32F103xx targets.  
+> These targets are no longer supported upstream (EG ExpressLRS) either.
+
+At some point down the track, I may consider re-factoring this with STM32Duino instead of the current (and limited) STM32 package I am currently using.
 
 - Adafruit
   - Feather F405
@@ -222,6 +242,9 @@ CRSF for Arduino is compatible with a diverse range of targets that are from the
   - Nucleo H743ZI
 
 #### Teensy
+
+> [!note]
+> All Teensy 3.x boards have been discontinued by the manufacturer, therefore I _do not_ recommend you use these in new projects.
 
 - Teensy 3.x
 - Teensy 4.x
