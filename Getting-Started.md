@@ -1,118 +1,87 @@
-This guide will walk you through downloading CRSF for Arduino and adding it to your local Arduino libraries.
+As per [this announcement](../../discussions/168), CRSF for Arduino can now be downloaded and installed in Arduino IDE's Library Manager and PlatformIO's Registry.
 
-For PlatformIO users, the process is simpler and more straightforward.  
-For Arduino IDE users, the process is a bit more "hands-on".
+## Arduino IDE Library Manager
 
-In either case, both methods assume you have a basic knowledge of the development environment you are working with, and have installed the required development board support packages for your chosen target. Keep in mind that the majority of STM32 targets are _only_ available via stm32duino, which is _not_ available to PlatformIO.
+Simply search up `CRSFforArduino` in the Library Manager, and it's the first entry you see.
+<img width="711" height="319" alt="Screenshot_20251211_095037" src="https://github.com/user-attachments/assets/cf6c3422-192a-490a-ae7e-7af9b7ecaf70" />
 
-## Versioning — which one should I use?
+Click `INSTALL` and Arduino IDE will automatically download-and-install it for you.  
+Then go to `Sketch` ► `Include Library` ► and click `CRSFforArduino` under `Contributed libraries`.
 
-Even though CRSF for Arduino uses the Rolling Release model instead of Point Release, its versioning is backward-compatible with traditional Point Release Semantic Versioning. This is so it can be seen by both the Arduino IDE and PlatformIO as the `library.properties` and `library.json` files expect Semantic Versioning.
+<img width="1274" height="1077" alt="Screenshot_20251211_095326" src="https://github.com/user-attachments/assets/de026c88-b0b6-41dc-8e0c-ae3ffa3575c5" />
 
-You SHOULD use the latest release unless you have a valid reason to have CFA's version pinned to something older.  
-Keep in mind that if you are still using v1.0.4 or older, these used the Point Release Model and I have since discontinued support for them.
-
-## Arduino IDE Users
-
-> [!NOTE]
-> CRSF for Arduino is _not yet_ supported in the Arduino Library Manager.  
-> At this time, you are `REQUIRED` to install it _manually._
-
-1. In my [Releases](../releases/latest) section, Download the `Source Code (ZIP)` in the `Assets` section, and save to a convenient space on your hard drive.
-2. In the Arduino IDE, go to `Sketch` -> `Include Library` -> `Add .ZIP Library...`
-3. Click `CRSFforArduino-2025.10.26` and Arduino IDE will automatically install it for you.
-4. Build-test one of the examples. preferably the `rc_channels` example by `File` -> `Examples` -> `CRSFforArduino` -> `rc_channels`.
-5. Click `Verify` and the build should pass.
-
-If you see an error flag what tells you that the library already exists (EG you're updating from an older version), delete the version of CRSF for Arduino that is currently there, then follow the above steps from 2 onwards.
-
-## PlatformIO Users
-
-> [!NOTE]
-> CRSF for Arduino is _not yet available_ in the PlatformIO Registry.
-
-There are a few ways to install CRSF for Arduino in your project with PlatformIO.  
-The most straightforward method is the method described in the [Library Dependency](#Library-Dependency) section.  
-The second method is through the [Command Line](#Via-the-Command-Line).
-
-In either case, you are `REQUIRED` to pay close attention to the Semantic Version tag. IE the hash tag representing the specified version of CRSF for Arduino you want to use.  
-A valid version tag looks like this: `#vMAJOR.MINOR.PATCH`.  
-Where, `MAJOR` is a representation of the Major release, `MINOR` is a representation of the Minor release, and `PATCH` is a representation of releases containing bug fixes.  
-EG: `#v2025.10.26` represents the 2025-10-26 release of CRSF for Arduino.
-
-### Library Dependency
-
-Simply copy the following link to your `lib_deps` section of your `platformio.ini` file:
-
-```shell
-https://github.com/ZZ-Cat/CRSFforArduino.git#MAJOR.MINOR.PATCH
-```
-Simply replace the `MAJOR.MINOR.PATCH` with the desired Version of CRSF for Arduino you want to use.
-
-### Via the Command Line
-
-#### First time
-
-If this is your first time installing CRSF for Arduino, you only need to type one command into your terminal and hit enter:
-
-```shell
-pio pkg install -l https://github.com/ZZ-Cat/CRSFforArduino.git#MAJOR.MINOR.PATCH
-```
-
-Simply replace the `MAJOR.MINOR.PATCH` with the desired Version of CRSF for Arduino you want to use.
-
-#### Updating an older version
-
-This method is a little bit more involved, because you are currently `REQUIRED` to "manually" delete your existing version of CRSF for Arduino.  
-First off, delete your existing version with:
-
-```shell
-pio pkg uninstall -l https://github.com/ZZ-Cat/CRSFforArduino.git#MAJOR.MINOR.PATCH
-```
-
-In this case, `MAJOR`, `MINOR,` and `PATCH` represent your _current_ version of CRSF for Arduino.  
-If you're unsure of what version you have, you can view CRSF for Arduino's boiler plate by defining and setting `CRSF_DEBUG_ENABLED` to `1` in `CFA_Config.hpp`, then run your sketch as normal...
+That will add _this_ header to the top of your sketch:
 
 ```cpp
-#include "Arduino.h"
-#include "CRSFforArduino.hpp"
-
-CRSFforArduino *crsf = nullptr;
-
-void setup()
-{
-    // Wait for Serial Monitor to open.
-    while (!Serial)
-    {
-        delay(100);
-    }
-
-    /* ... */
-
-    // Initialise CRSF for Arduino.
-    crsf = new CRSFforArduino();
-    if (!crsf->begin())
-    {
-        delete crsf;
-        crsf = nullptr;
-
-        Serial.println("CRSF for Arduino could not initialise.");
-        Serial.flush();
-    }
-
-   /* ... */
-}
-
-void loop()
-{
-   /* ... */
-}
+#include <CRSFforArduino.hpp>
 ```
 
-Next up, install the [latest](../releases/latest) version with the following command:
+## PlatformIO Registry
 
-```shell
-pio pkg install -l https://github.com/ZZ-Cat/CRSFforArduino.git#MAJOR.MINOR.PATCH
+> [!note]
+> Currently, there is a typo in CFA's Registry entry regarding how to include it in your projects.  
+> **DO NOT** follow that step, as the information there is incorrect, as it is something carried over from the unofficial version that was uploaded _before_ I could officially publish CRSF for Arduino to the PlatformIO Registry.
+
+Until I fix that crap up, you can follow the instructions I have provided here for the time being.
+
+### Make it a dependency
+
+In your `platformio.ini` file, under your `[env:...]` section, add this to your `lib_deps`:
+
+```
+zz-cat/CRSFforArduino@^1.0.4
 ```
 
-In this case, `MAJOR.MINOR.PATCH` represents the latest version number of CRSF for Arduino. EG `#v2025.10.26` represents the 2025-10-26 release.
+Then build-and-verify your project with:
+
+```bash
+pio run -e your_build_environment_here
+```
+
+...and that will automatically download and install CFA.
+
+### Include it — the correct way
+
+Use _this_ header to include CRSF for Arduino in your project:
+
+```cpp
+#include <CRSFforArduino.hpp>
+```
+
+This is the same as you would with the Arduino IDE.
+
+### Via the command line
+
+The instructions for this in the PlatformIO Registry's entry for CFA _is_ correct.  
+Although, to save you a click, I shall write it out here too:
+
+```bash
+cd path/to/platformio.ini # Switch directory to where you put your platformio.ini file.
+pio pkg install --library "zz-cat/CRSFforArduino@^1.0.4"
+```
+
+That will automatically download-and-install CFA, and you can use it from there.
+
+---
+
+# Versioning
+
+## Which ones you should use
+
+Currently, there are _two_ separate versions of CRSF for Arduino for Arduino IDE and PlatformIO.  
+PlatformIO's version lags behind Arduino IDE's version by a year, as an unknown third party had bet me to the punch regarding publishing CRSF for Arduino to the PlatformIO Registry. Naughty, naughty.  
+Anyway, I claimed the namespace and the entry was transferred to me on 2025-12-10 NZDT, and it is now under my name, and this is on my internal "To-do list" to sort out.
+
+For now, this is the hand we're dealt:
+
+- Arduino IDE Library Manager: `v2025.12.8` — 1:1 version parity with the [latest release](../../releases/latest)
+- PlatformIO Registry: `v1.0.4` — The [last version](../../releases/tag/v1.0.4) to have the Point Release model, before I switched to the Rolling Release model.
+
+Ideally, you should use the latest versions wherever reasonably possible, as CFA _is_ under active development by yours truly.
+
+## Rolling Release vs Point Release
+
+From [`v0.1.0`](../../tree/v0.1.0) to [`v1.0.4`](../../tree/v1.0.4) I used the Point Release model, as it was the only model at the time I was familiar with while I was learning about the Semantic Versioning standard.  
+Since learning more about it, I decided to go to a Rolling Release model and keep backward-compatibility with this standard, and it means you may get smaller incremental updates instead of one release that has change-logs at least a hundred kilometres long every so often.
+
+I did this to lighten the load, so to speak. I found it incredibly time-consuming to remember every little detail on what I did with CFA at the time of release and more often than not, I found I was actually forgetting what I did, and I'd end up leaving out vital changes in my release summaries because of that. Rolling Release means I am able to more easily recall what I actually did with CFA at the time of release, as each change _is_ smaller in quantity. This also brings my release model in alignment with my "Quality not quantity" philosophy, and I am able to focus more on improving the quality of CRSF for Arduino instead of bogging myself down with pushing out the highest quantity of commits/pull requests, ultimately burning myself out in the process.
