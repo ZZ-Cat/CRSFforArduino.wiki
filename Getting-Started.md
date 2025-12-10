@@ -18,49 +18,7 @@ That will add _this_ header to the top of your sketch:
 
 ## PlatformIO Registry
 
-> [!note]
-> Currently, there is a typo in CFA's Registry entry regarding how to include it in your projects.  
-> **DO NOT** follow that step, as the information there is incorrect, as it is something carried over from the unofficial version that was uploaded _before_ I could officially publish CRSF for Arduino to the PlatformIO Registry.
-
-Until I fix that crap up, you can follow the instructions I have provided here for the time being.
-
-### Make it a dependency
-
-In your `platformio.ini` file, under your `[env:...]` section, add this to your `lib_deps`:
-
-```
-zz-cat/CRSFforArduino@^1.0.4
-```
-
-Then build-and-verify your project with:
-
-```bash
-pio run -e your_build_environment_here
-```
-
-...and that will automatically download and install CFA.
-
-### Include it — the correct way
-
-Use _this_ header to include CRSF for Arduino in your project:
-
-```cpp
-#include <CRSFforArduino.hpp>
-```
-
-This is the same as you would with the Arduino IDE.
-
-### Via the command line
-
-The instructions for this in the PlatformIO Registry's entry for CFA _is_ correct.  
-Although, to save you a click, I shall write it out here too:
-
-```bash
-cd path/to/platformio.ini # Switch directory to where you put your platformio.ini file.
-pio pkg install --library "zz-cat/CRSFforArduino@^1.0.4"
-```
-
-That will automatically download-and-install CFA, and you can use it from there.
+CRSF for Arduino can be downloaded from the PlatformIO Registry [here](https://registry.platformio.org/libraries/zz-cat/CRSFforArduino), and the installation instructions for it can be viewed [here](https://registry.platformio.org/libraries/zz-cat/CRSFforArduino/installation)
 
 ---
 
@@ -68,16 +26,8 @@ That will automatically download-and-install CFA, and you can use it from there.
 
 ## Which ones you should use
 
-Currently, there are _two_ separate versions of CRSF for Arduino for Arduino IDE and PlatformIO.  
-PlatformIO's version lags behind Arduino IDE's version by a year, as an unknown third party had bet me to the punch regarding publishing CRSF for Arduino to the PlatformIO Registry. Naughty, naughty.  
-Anyway, I claimed the namespace and the entry was transferred to me on 2025-12-10 NZDT, and it is now under my name, and this is on my internal "To-do list" to sort out.
-
-For now, this is the hand we're dealt:
-
-- Arduino IDE Library Manager: `v2025.12.8` — 1:1 version parity with the [latest release](../releases/latest)
-- PlatformIO Registry: `v1.0.4` — The [last version](../releases/tag/v1.0.4) to have the Point Release model, before I switched to the Rolling Release model.
-
-Ideally, you should use the latest versions wherever reasonably possible, as CFA _is_ under active development by yours truly.
+Use the latest version of CRSF for Arduino wherever possible.  
+If you are unsure, check what the latest release is [here](../releases/latest).
 
 ## Rolling Release vs Point Release
 
