@@ -74,14 +74,14 @@ Anyway, I claimed the namespace and the entry was transferred to me on 2025-12-1
 
 For now, this is the hand we're dealt:
 
-- Arduino IDE Library Manager: `v2025.12.8` — 1:1 version parity with the [latest release](../../releases/latest)
-- PlatformIO Registry: `v1.0.4` — The [last version](../../releases/tag/v1.0.4) to have the Point Release model, before I switched to the Rolling Release model.
+- Arduino IDE Library Manager: `v2025.12.8` — 1:1 version parity with the [latest release](../releases/latest)
+- PlatformIO Registry: `v1.0.4` — The [last version](../releases/tag/v1.0.4) to have the Point Release model, before I switched to the Rolling Release model.
 
 Ideally, you should use the latest versions wherever reasonably possible, as CFA _is_ under active development by yours truly.
 
 ## Rolling Release vs Point Release
 
-From [`v0.1.0`](../../tree/v0.1.0) to [`v1.0.4`](../../tree/v1.0.4) I used the Point Release model, as it was the only model at the time I was familiar with while I was learning about the Semantic Versioning standard.  
+From [`v0.1.0`](../tree/v0.1.0) to [`v1.0.4`](../tree/v1.0.4) I used the Point Release model, as it was the only model at the time I was familiar with while I was learning about the Semantic Versioning standard.  
 Since learning more about it, I decided to go to a Rolling Release model and keep backward-compatibility with this standard, and it means you may get smaller incremental updates instead of one release that has change-logs at least a hundred kilometres long every so often.
 
 I did this to lighten the load, so to speak. I found it incredibly time-consuming to remember every little detail on what I did with CFA at the time of release and more often than not, I found I was actually forgetting what I did, and I'd end up leaving out vital changes in my release summaries because of that. Rolling Release means I am able to more easily recall what I actually did with CFA at the time of release, as each change _is_ smaller in quantity. This also brings my release model in alignment with my "Quality not quantity" philosophy, and I am able to focus more on improving the quality of CRSF for Arduino instead of bogging myself down with pushing out the highest quantity of commits/pull requests, ultimately burning myself out in the process.
