@@ -1,4 +1,4 @@
-As per [this announcement](../../discussions/168), CRSF for Arduino can now be downloaded and installed in Arduino IDE's Library Manager and PlatformIO's Registry.
+As per [this announcement](../discussions/168), CRSF for Arduino can now be downloaded and installed in Arduino IDE's Library Manager and PlatformIO's Registry.
 
 ## Arduino IDE Library Manager
 
